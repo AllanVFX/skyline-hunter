@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skyline Hunter</title>
+<style>
+body{background:#101522;color:white;font-family:Arial;margin:0;padding:20px}
+main{max-width:600px;margin:auto}
+h1{color:#ffb52e}
+.card{background:#202b40;padding:18px;border-radius:15px;margin:15px 0}
+.muted{color:#aab5c8}
+button{background:#ffad25;color:#171717;border:0;border-radius:9px;padding:13px;font-weight:bold;margin:5px 0}
+a{color:#ffc45c}
+.big{font-size:32px;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>🏎️ SKYLINE HUNTER</h1>
+<p class="muted">Hot Wheels Stock Tracker · India</p>
+
+<div class="card">
+<p>MAXIMUM PRINTED MRP</p>
+<div class="big">₹250</div>
+<p>Bengaluru · PIN 560077</p>
+<p>Target check interval: 60 seconds</p>
+</div>
+
+<div class="card">
+<h3>🎯 Tracking targets</h3>
+<p>1. Black Nissan Skyline HT 2000GT-X</p>
+<p>2. Blue Nissan Skyline GT-R BNR34</p>
+<p>3. Black Nissan Skyline GT-R</p>
+</div>
+
+<div class="card">
+<h3>📡 Monitoring status</h3>
+<p id="status">Monitoring service not connected</p>
+<p id="last" class="muted">Waiting for deployment</p>
+<button onclick="check()">Check connection</button>
+</div>
+
+<div class="card">
+<h3>🔔 Alerts</h3>
+<button onclick="notify()">Enable notifications</button>
+<p id="notice" class="muted">Notifications not enabled</p>
+<button onclick="alarm()">Test sound</button>
+</div>
+
+<div class="card">
+<h3>🛒 FirstCry</h3>
+<a href="https://www.firstcry.com/hot-wheels/hot-wheels-nissan-skyline-ht-2000gt-x-244-250-toy-car-black/24776061/product-detail" target="_blank">Open black Skyline listing</a>
+</div>
+
+<div class="card">
+<p class="muted">This is the dashboard. Live stock monitoring will activate after the monitoring backend is deployed.</p>
+</div>
+</main>
+
+<script>
+function alarm(){
+const a=new AudioContext();
+[0,.5,1].forEach(t=>{
+const o=a.createOscillator();
+const g=a.createGain();
+o.connect(g);g.connect(a.destination);
+o.frequency.value=880;
+g.gain.value=.15;
+o.start(a.currentTime+t);
+o.stop(a.currentTime+t+.3);
+});
+}
+async function notify(){
+if(!("Notification" in window)){
+document.getElementById("notice").textContent="Notifications unavailable";
+return;
+}
+const p=await Notification.requestPermission();
+document.getElementById("notice").textContent=
+p==="granted"?"Notifications enabled":"Permission denied";
+}
+async function check(){
+try{
+const r=await fetch("/api/status");
+if(!r.ok)throw Error();
+const d=await r.json();
+document.getElementById("status").textContent=d.message;
+}catch(e){
+document.getElementById("status").textContent="Monitoring backend not connected yet";
+}
+document.getElementById("last").textContent="Last checked: "+new Date().toLocaleString();
+}
+</script>
+</body>
+</html>
